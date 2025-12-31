@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>round_rectangle</title>
+</head>
+<body>
+    <h1>角の丸い長方形</h1>
+
+    <canvas id="my-canvas" width="300" height="300"></canvas>
+
+    <script>
+        let canvas = document.getElementById('my-canvas');
+        let ctx = canvas.getContext('2d', { alpha: false });
+        let anime = null; // アニメーション
+        let time = (new Date()).getTime(); // 処理フレームの時刻。
+
+        // 角の丸い長方形を描画する。
+        const roundRectangle = (ctx, x0, y0, x1, y1, r) => {
+            // 小さい順に並べ替える
+            let tmp;
+            if (x0 > x1) { tmp = x0; x0 = x1; x1 = tmp; }
+            if (y0 > y1) { tmp = y0; y0 = y1; y1 = tmp; }
+
+            // 半径rが短辺の半分を超えないように調整（形が崩れるのを防ぐ）
+            const width = x1 - x0, height = y1 - y0;
+            if (r > width / 2) r = width / 2;
+            if (r > height / 2) r = height / 2;
+
+            ctx.beginPath();
+            // 開始点：左上の角の少し右
+            ctx.moveTo(x0 + r, y0);
+
+            // 右上の角
+            ctx.arcTo(x1, y0, x1, y1, r);
+            // 右下の角
+            ctx.arcTo(x1, y1, x0, y1, r);
+            // 左下の角
+            ctx.arcTo(x0, y1, x0, y0, r);
+            // 左上の角
+            ctx.arcTo(x0, y0, x1, y0, r);
+
+            ctx.closePath();
+        };
+
+        // 描画する関数
+        const render = () => {
+            // キャンバスのサイズ
+            let width = canvas.width, height = canvas.height;
+            // 経過時間を計算
+            let new_time = (new Date()).getTime();
+            let diff_time = (new_time - time) / 1000.0; // 秒単位
+            time = new_time; // 時刻を更新
+
+            // 白で塗りつぶす
+            ctx.fillStyle = "white";
+            ctx.fillRect(0, 0, width, height);
+
+            roundRectangle(ctx, width / 15, height / 8, width / 2, height / 2, width / 10);
+            ctx.fillStyle = "#f00"; // 赤
+            ctx.fill();
+
+            roundRectangle(ctx, width / 4, height / 20, width * 0.8, height / 3, width / 5);
+            ctx.fillStyle = "#0f0"; // 緑
+            ctx.fill();
+            ctx.strokeStyle = "#00f"; // 青
+            ctx.lineWidth = 10; // 線の幅
+            ctx.stroke();
+
+            // 次のアニメーションフレームを要求する
+            if (anime)
+                anime = window.requestAnimationFrame(render);
+        };
+
+        // アニメーションを開始する
+        anime = window.requestAnimationFrame(render);
+    </script>
+</body>
+</html>
